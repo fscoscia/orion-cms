@@ -4,7 +4,28 @@ from django.db.models.fields.files import FieldFile
 from wagtail import blocks
 from wagtail.fields import StreamField
 
+from orion.core.blocks import HighlightedTitleBlock
+
 MAX_BLOCK_DEPTH = 5
+
+
+def describe_rich_text_input(block):
+    """What a caller may send for a rich text block, with a short example.
+
+    The text is normalized to the features of the block, so anything else is dropped.
+    """
+    features = list(block.features) if block.features else None
+    bold = features is None or "bold" in features
+    example = "<p>Some <b>bold</b> words</p>" if bold else "<p>Some words</p>"
+    input_info = {
+        "accepts": "Plain text, or HTML limited to the features. Plain text is "
+        "wrapped in <p>.",
+        "features": features if features is not None else "default",
+        "example": example,
+    }
+    if isinstance(block, HighlightedTitleBlock):
+        input_info["note"] = "A single paragraph."
+    return input_info
 
 
 def field_value(instance, field):
@@ -38,6 +59,8 @@ def describe_block(block, name=None, depth=0):
         "label": str(block.label) if getattr(block, "label", None) else None,
         "required": block.required,
     }
+    if isinstance(block, blocks.RichTextBlock):
+        info["input"] = describe_rich_text_input(block)
     if depth >= MAX_BLOCK_DEPTH:
         return info
     if isinstance(block, (blocks.StructBlock, blocks.StreamBlock)):

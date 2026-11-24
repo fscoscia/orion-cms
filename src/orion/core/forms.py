@@ -61,3 +61,42 @@ class LocationField(forms.JSONField):
 
     def to_python(self, value):
         return clean_location(super().to_python(value))
+
+
+class ColorWidget(forms.TextInput):
+    """A hexadecimal color: the text itself, with a color picker beside it.
+
+    The text is the value that travels, so an empty field means "no color" (a color
+    picker cannot be empty) and the field works without JavaScript. With
+    ``contrast=True`` it also reports how readable white text is on the color; the
+    report informs and never blocks.
+    """
+
+    template_name = "orion/widgets/color_widget.html"
+
+    class Media:
+        css = {"all": ["orion/admin/color.css"]}
+        js = ["orion/admin/color.js"]
+
+    def __init__(self, attrs=None, contrast=False):
+        self.contrast = contrast
+        super().__init__(
+            {
+                "maxlength": 7,
+                "placeholder": "#1f9a8e",
+                "pattern": "#[0-9a-fA-F]{6}",
+                "autocomplete": "off",
+                "spellcheck": "false",
+                **(attrs or {}),
+            }
+        )
+
+    def get_context(self, name, value, attrs):
+        context = super().get_context(name, value, attrs)
+        context["widget"]["contrast"] = self.contrast
+        context["widget"]["picker_label"] = _("Pick a color")
+        context["widget"]["contrast_good"] = _("White text reads well on this color.")
+        context["widget"]["contrast_low"] = _(
+            "White text may be hard to read on this color."
+        )
+        return context

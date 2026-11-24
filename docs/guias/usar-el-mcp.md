@@ -147,6 +147,17 @@ bandera para elegir otra cuenta.
 | `site_settings_update` | Cambia los datos del sitio (identidad, contacto, SEO) |
 | `site_texts_update` | Cambia el eslogan, la descripción y el texto legal de un idioma |
 
+- **Forma de `fields`.** Son pares de nombre de campo y valor; el título y el slug van dentro.
+  Un campo de cuerpo es una lista de bloques `{"type": <nombre del bloque>, "value": {...}}`.
+  `schema` indica la forma del cuerpo de cada tipo de página y, con `block`, los campos de
+  cada bloque.
+- **El cuerpo se reemplaza entero.** Un campo que se envía sustituye al guardado, no se
+  combina: para cambiar un bloque hay que reenviar todos los del cuerpo, o los que falten
+  desaparecen de la nueva revisión (la anterior sigue en el historial).
+- **Cómo se escriben los textos con formato.** `schema` con el nombre de un bloque indica en
+  `input` qué acepta cada texto enriquecido: texto plano o HTML limitado a las funciones del
+  bloque (por ejemplo, solo negrita y un párrafo en un título), con un ejemplo. Un campo de
+  texto opcional que se omite se guarda vacío, como lo guarda el editor.
 - **Revisión esperada.** `page_get` devuelve `latest_revision_id`. Si alguien guardó la página
   en el medio, la actualización falla y pide leerla otra vez: no pisa cambios ajenos.
 - **Los permisos de la cuenta mandan.** Como Editores puede crear y editar borradores y
@@ -158,6 +169,9 @@ bandera para elegir otra cuenta.
   una externa, como URL absoluta `http` o `https` (`redirect_link`).
 - **Texto enriquecido.** Pasa por el mismo conversor que el editor del admin: lo que el campo
   no permite (scripts, eventos, estilos, otras etiquetas) no se guarda.
+- **Proyectos ya generados.** El `AGENTS.md` de un proyecto nuevo trae un resumen de este
+  flujo ("Trabajar con el servidor MCP"). Un proyecto creado antes no lo recibe solo:
+  copiar esa sección desde `src/orion/project_template/AGENTS.md` del repositorio de Orion.
 - **Qué ves en el admin.** Cada cambio queda como una revisión y en el historial de la página,
   a nombre de `orion-agent`. Para publicar, una persona revisa la revisión y lo hace desde el
   admin.

@@ -1,0 +1,5 @@
+<div class="orion-color" data-orion-color{% if widget.contrast %} data-contrast="white" data-contrast-good="{{ widget.contrast_good }}" data-contrast-low="{{ widget.contrast_low }}"{% endif %}>
+  {% include "django/forms/widgets/input.html" %}
+  <input type="color" class="orion-color__picker" value="{{ widget.value|default:'#000000' }}" aria-label="{{ widget.picker_label }}">
+  {% if widget.contrast %}<span class="orion-color__contrast" role="status" hidden></span>{% endif %}
+</div>

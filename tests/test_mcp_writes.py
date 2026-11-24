@@ -250,6 +250,85 @@ def test_a_draft_is_updated_with_the_revision_read_from_the_page(
     assert Page.objects.get(pk=published_page.pk).title == "Nosotros"
 
 
+def _text_block(text):
+    return {"type": "text", "value": {"body": f"<p>{text}</p>"}}
+
+
+def _fields_description(context, tool_name):
+    tools = _request("tools/list", context=context)["result"]["tools"]
+    tool = next(tool for tool in tools if tool["name"] == tool_name)
+    return tool["inputSchema"]["properties"]["fields"]["description"]
+
+
+def test_the_page_tools_describe_the_shape_of_their_fields(context):
+    create = _fields_description(context, "page_create_draft")
+    update = _fields_description(context, "page_update_draft")
+
+    assert create == update
+    assert "title" in create
+    assert '"type"' in create and '"value"' in create
+
+
+def test_the_settings_tools_keep_their_own_description(context):
+    description = _fields_description(context, "site_settings_update")
+
+    assert description == "Field names and their new values."
+
+
+def test_the_example_in_the_tool_description_is_a_valid_body(context, home_page):
+    description = _fields_description(context, "page_create_draft")
+    example = json.loads(
+        description[
+            description.index("{", description.index("example")) : description.index(
+                "}]}"
+            )
+            + 3
+        ]
+    )
+
+    created = _call(
+        "page_create_draft",
+        context,
+        parent_id=home_page.pk,
+        page_type="orion_pages.contentpage",
+        fields=example,
+    )
+
+    assert created["live"] is False
+
+
+def test_the_update_tool_says_that_a_body_is_replaced_as_a_whole(context):
+    tools = _request("tools/list", context=context)["result"]["tools"]
+    update = next(tool for tool in tools if tool["name"] == "page_update_draft")
+
+    assert "replaces" in update["description"]
+    assert "every block" in update["description"]
+
+
+def test_a_body_with_one_block_less_leaves_the_page_with_one_block_less(
+    context, home_page
+):
+    created = _call(
+        "page_create_draft",
+        context,
+        parent_id=home_page.pk,
+        page_type="orion_pages.contentpage",
+        fields={"title": "Dos", "body": [_text_block("a"), _text_block("b")]},
+    )
+
+    _call(
+        "page_update_draft",
+        context,
+        id=created["id"],
+        expected_revision=created["latest_revision_id"],
+        fields={"body": [_text_block("a")]},
+    )
+
+    page = Page.objects.get(pk=created["id"]).specific
+    draft = page.get_latest_revision_as_object()
+    assert [block.block_type for block in draft.body] == ["text"]
+
+
 def test_a_stale_revision_is_an_error_that_asks_to_read_again(context, published_page):
     stale = published_page.latest_revision_id
     _call(

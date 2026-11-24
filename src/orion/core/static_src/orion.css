@@ -46,6 +46,37 @@
   --color-line: #e4e7eb;
 }
 
+/* Fonts of the "Appearance" setting (orion.appearance). The browser downloads a file
+   only when the chosen typography uses it. */
+@font-face {
+  font-family: "Orion Figtree";
+  src: url("../fonts/figtree-latin.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Orion Young Serif";
+  src: url("../fonts/young-serif-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Orion Atkinson Hyperlegible";
+  src: url("../fonts/atkinson-hyperlegible-next-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Orion Atkinson Hyperlegible";
+  src: url("../fonts/atkinson-hyperlegible-next-700-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   html {
     color: var(--color-ink);
@@ -579,4 +610,66 @@
   to {
     transform: translateX(-50%);
   }
+}
+
+/*
+ * Block appearance: the editor's background, text color, title size and spacing, set on
+ * the block's wrapper (orion.core.blocks.content.get_appearance). Outside any @layer so
+ * they win over the utilities of the templates; none applies to a block without values.
+ */
+[data-bg] {
+  background-color: var(--block-bg);
+}
+
+/* A block that paints its own section (the hero, the figures) lets the chosen color show. */
+[data-bg] > .orion-block {
+  background-color: transparent;
+}
+
+[data-ink] {
+  color: var(--block-ink);
+  /* Descendants read these variables through the utilities (text-ink, text-ink-muted). */
+  --color-ink: var(--block-ink);
+  --color-ink-muted: color-mix(in srgb, var(--block-ink) 78%, transparent);
+}
+
+/* Rich text (the typography plugin's `prose`) has its own color variables. */
+[data-ink] .prose {
+  --tw-prose-body: var(--block-ink);
+  --tw-prose-headings: var(--block-ink);
+  --tw-prose-lead: var(--block-ink);
+  --tw-prose-links: var(--block-ink);
+  --tw-prose-bold: var(--block-ink);
+  --tw-prose-counters: var(--block-ink);
+  --tw-prose-bullets: var(--block-ink);
+  --tw-prose-quotes: var(--block-ink);
+  --tw-prose-captions: var(--block-ink);
+  --tw-prose-code: var(--block-ink);
+}
+
+[data-title-size="small"] :is(h1, h2, h3) {
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+
+[data-title-size="medium"] :is(h1, h2, h3) {
+  font-size: 2.25rem;
+  line-height: 1.2;
+}
+
+[data-title-size="large"] :is(h1, h2, h3) {
+  font-size: clamp(2.25rem, 6vw, 3.25rem);
+  line-height: 1.1;
+}
+
+[data-spacing="compact"] > .orion-block {
+  padding-block: 1.5rem;
+}
+
+[data-spacing="normal"] > .orion-block {
+  padding-block: 3rem;
+}
+
+[data-spacing="wide"] > .orion-block {
+  padding-block: 6rem;
 }

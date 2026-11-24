@@ -14,10 +14,10 @@ from orion.pages.models import ArticleIndexPage, ArticlePage, ContentPage
 
 pytestmark = pytest.mark.django_db
 
-HOME_BUDGET = 20
-PAGE_BUDGET = 28
-LISTING_BUDGET = 29
-ARTICLE_BUDGET = 31
+HOME_BUDGET = 21
+PAGE_BUDGET = 29
+LISTING_BUDGET = 30
+ARTICLE_BUDGET = 32
 
 
 @pytest.fixture

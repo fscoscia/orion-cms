@@ -443,3 +443,52 @@ después, MUST dar un error de conflicto y no modificar nada. Sobre una operaci�
 #### Scenario: Receipt too old
 - **WHEN** se intenta revertir una operación cuyo recibo ya fue purgado
 - **THEN** recibe un error que dice que no se puede revertir
+
+### Requirement: The schema tool states how formatted fields are written
+La descripción completa de un bloque SHALL indicar, para cada campo de texto enriquecido, el
+formato de entrada que acepta y las funciones permitidas, con un ejemplo corto, de modo que un
+asistente no tenga que averiguarlo escribiendo.
+
+#### Scenario: A title block
+- **WHEN** el cliente pide el bloque `hero` y su título es un texto enriquecido de una sola
+  función
+- **THEN** el campo del título indica que acepta texto plano o HTML, que solo admite negrita
+  y un párrafo, e incluye un ejemplo
+
+#### Scenario: A body block
+- **WHEN** el cliente pide un bloque cuyo cuerpo es un texto enriquecido
+- **THEN** el campo indica las funciones que admite el bloque (por ejemplo, encabezados,
+  listas y enlaces) y que el HTML fuera de ellas se descarta
+
+### Requirement: Replacing a body is stated in the tool description
+La descripción de `page_update_draft` SHALL decir que un campo de cuerpo se reemplaza por
+completo, sin combinarse con el anterior, y que el cliente debe enviar todos los bloques que
+quiere conservar.
+
+#### Scenario: Description of the update tool
+- **WHEN** el cliente lista las herramientas con la escritura permitida
+- **THEN** la descripción de `page_update_draft` advierte que el cuerpo enviado reemplaza al
+  guardado
+
+### Requirement: Page write tools describe the shape of their fields
+Las herramientas de escritura de páginas SHALL describir el argumento `fields`: pares de
+nombre de campo y valor, con el título y el slug dentro de él, y un campo de cuerpo como una
+lista de bloques con su tipo y su valor, con un ejemplo mínimo.
+
+#### Scenario: Fields of the create tool
+- **WHEN** el cliente lista las herramientas con la escritura permitida
+- **THEN** la descripción de `fields` de `page_create_draft` menciona que el título va
+  dentro de `fields` y la forma de un cuerpo con un ejemplo
+
+#### Scenario: Same description in the update tool
+- **WHEN** el cliente lista las herramientas con la escritura permitida
+- **THEN** `page_update_draft` describe `fields` igual que `page_create_draft`
+
+### Requirement: The schema tool shows the shape of a body field
+Para cada campo de cuerpo de un tipo de página, el esquema SHALL indicar que es una lista de
+bloques con `type` y `value`, con un ejemplo armado con el primer bloque del cuerpo.
+
+#### Scenario: Body field of a page type
+- **WHEN** el cliente pide el esquema
+- **THEN** el campo de cuerpo de `orion_pages.contentpage` incluye su forma y un ejemplo cuyo
+  `type` es un bloque que existe en ese cuerpo

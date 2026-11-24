@@ -24,17 +24,35 @@ def clean_rich_text(html, features=None):
         raise ValidationError("The rich text is not valid HTML.") from error
 
 
+TEXT_BLOCKS = (
+    blocks.CharBlock,
+    blocks.TextBlock,
+    blocks.URLBlock,
+    blocks.EmailBlock,
+    blocks.RegexBlock,
+)
+
+
+def _is_optional_text(block):
+    return isinstance(block, TEXT_BLOCKS) and not block.required
+
+
 def clean_block_value(block, value):
     """Clean every rich text inside the raw (stored) value of a block."""
     if isinstance(block, blocks.RichTextBlock):
         return clean_rich_text(value, block.features)
     if isinstance(block, blocks.StructBlock) and isinstance(value, dict):
-        return {
+        cleaned = {
             name: clean_block_value(block.child_blocks[name], child)
             if name in block.child_blocks
             else child
             for name, child in value.items()
         }
+        # The editor stores an optional text left blank as "", not as null.
+        for name, child in block.child_blocks.items():
+            if name not in cleaned and _is_optional_text(child):
+                cleaned[name] = ""
+        return cleaned
     if isinstance(block, blocks.StreamBlock) and isinstance(value, list):
         return [_clean_stream_item(block, item) for item in value]
     if isinstance(block, blocks.ListBlock) and isinstance(value, list):

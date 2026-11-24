@@ -5,13 +5,15 @@ import pytest
 from django.contrib.auth.models import Group
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models.signals import post_delete
+from wagtail import blocks
 from wagtail.contrib.redirects.models import Redirect
+from wagtail.images.blocks import ImageChooserBlock
 from wagtail.models import Locale, Page, PageLogEntry
 
 from orion import operations
 from orion.editor.roles import ADMINISTRATORS_GROUP, EDITORS_GROUP
 from orion.operations.errors import RevisionConflictError
-from orion.operations.richtext import clean_rich_text
+from orion.operations.richtext import clean_block_value, clean_rich_text
 from orion.pages.models import ContentPage, HomePage
 from orion.site_data.models import SiteSettings, SiteTexts
 
@@ -182,6 +184,73 @@ def test_a_draft_can_be_created_with_a_body(editor, home_page):
     )
 
     assert "Hola" in _body_html(page)
+
+
+def _anchor_of_first_block(page):
+    draft = page.get_latest_revision_as_object()
+    return draft.body.get_prep_value()[0]["value"]["anchor"]
+
+
+def test_an_omitted_optional_text_is_stored_empty_like_the_editor_does(
+    editor, home_page
+):
+    page = operations.create_page_draft(
+        editor,
+        home_page,
+        ContentPage,
+        {"title": "Sin ancla", "body": _text("<p>Hola</p>")},
+    )
+
+    assert _anchor_of_first_block(page) == ""
+
+
+def test_an_explicit_optional_text_is_kept(editor, home_page):
+    body = [
+        {
+            "type": TEXT_BLOCK,
+            "value": {"body": "<p>Hola</p>", "anchor": "servicios"},
+        }
+    ]
+
+    page = operations.create_page_draft(
+        editor, home_page, ContentPage, {"title": "Con ancla", "body": body}
+    )
+
+    assert _anchor_of_first_block(page) == "servicios"
+
+
+def test_creating_and_updating_store_the_omitted_fields_the_same(
+    editor, home_page, published_page
+):
+    created = operations.create_page_draft(
+        editor,
+        home_page,
+        ContentPage,
+        {"title": "Creada", "body": _text("<p>Hola</p>")},
+    )
+    updated = operations.update_page_draft(
+        editor,
+        published_page,
+        {"body": _text("<p>Hola</p>")},
+        published_page.latest_revision_id,
+    )
+
+    assert _anchor_of_first_block(created) == _anchor_of_first_block(updated) == ""
+
+
+def test_only_optional_text_children_are_filled_in():
+    block = blocks.StructBlock(
+        [
+            ("caption", blocks.CharBlock(required=False)),
+            ("link", blocks.URLBlock(required=False)),
+            ("image", ImageChooserBlock(required=False)),
+            ("title", blocks.CharBlock()),
+        ]
+    )
+
+    cleaned = clean_block_value(block, {"title": "T"})
+
+    assert cleaned == {"title": "T", "caption": "", "link": ""}
 
 
 # Update a draft

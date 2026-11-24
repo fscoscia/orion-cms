@@ -30,9 +30,11 @@ from orion.core.blocks import (
     RichTextBodyBlock,
     SiteStreamBlock,
     StepsBlock,
+    TextContentBlock,
     VideoBlock,
 )
 from orion.core.blocks.content import BlockStyleSelect
+from orion.core.forms import ColorWidget
 from orion.pages.models import ContentPage
 from orion.site_data.models import SiteSettings
 
@@ -155,7 +157,15 @@ class TestBody:
         layout = HeroBlock().meta.form_layout
 
         assert layout.children == ["eyebrow", "title", "intro", "buttons", "image"]
-        assert layout.settings == ["anchor", "style", "is_visible"]
+        assert layout.settings == [
+            "anchor",
+            "style",
+            "is_visible",
+            "background_color",
+            "text_color",
+            "title_size",
+            "spacing",
+        ]
 
 
 class TestHeroPosition:
@@ -1466,3 +1476,120 @@ class TestProjectBlocks:
         assert path == "wagtail.fields.StreamField"
         assert args == plain_args
         assert kwargs == plain_kwargs
+
+
+class TestBlockAppearance:
+    TEXT = {"body": "<p>x</p>"}
+
+    def test_every_content_block_offers_the_appearance_fields(self):
+        for block in (HeroBlock(), CardsBlock(), TextContentBlock()):
+            assert {
+                "background_color",
+                "text_color",
+                "title_size",
+                "spacing",
+            } <= set(block.child_blocks)
+            settings = block.get_form_layout().settings
+            assert "background_color" in settings
+            assert "spacing" in settings
+
+    def test_the_fields_sit_in_the_collapsible_settings_area(self):
+        layout = TextContentBlock().get_form_layout()
+
+        assert "background_color" not in layout.children
+        assert "background_color" in layout.settings
+
+    def test_the_color_field_uses_the_color_widget(self):
+        field = TextContentBlock().child_blocks["background_color"].field
+
+        assert isinstance(field.widget, ColorWidget)
+
+    @pytest.mark.parametrize("value", ["red", "#12345", "#112233}", "<b>"])
+    def test_an_invalid_color_is_rejected(self, value):
+        block = TextContentBlock()
+
+        with pytest.raises(StructBlockValidationError) as error:
+            block.clean(block.to_python({**self.TEXT, "background_color": value}))
+
+        assert "background_color" in error.value.block_errors
+
+    def test_empty_colors_are_valid(self):
+        block = TextContentBlock()
+
+        block.clean(
+            block.to_python({**self.TEXT, "background_color": "", "text_color": ""})
+        )
+
+    def test_a_block_without_values_looks_as_before(self, render):
+        html = render(("text", self.TEXT))
+
+        for marker in ("data-bg", "data-ink", "data-title-size", "data-spacing"):
+            assert marker not in html
+        assert '<div class="block-text">' in html
+
+    def test_content_saved_before_the_fields_still_renders_and_validates(self, render):
+        # Raw content from before: no appearance keys at all.
+        block = TextContentBlock()
+        block.clean(
+            block.to_python({"body": "<p>x</p>", "anchor": "", "style": "default"})
+        )
+
+        assert '<div class="block-text">' in render(("text", self.TEXT))
+
+    def test_background_and_text_go_to_the_wrapper(self, render):
+        html = render(
+            (
+                "text",
+                {**self.TEXT, "background_color": "#112233", "text_color": "#FFEEDD"},
+            )
+        )
+
+        assert "data-bg" in html and "data-ink" in html
+        assert 'style="--block-bg:#112233;--block-ink:#ffeedd"' in html
+
+    def test_a_dark_background_gets_light_text(self, render):
+        html = render(("text", {**self.TEXT, "background_color": "#0b1d2a"}))
+
+        assert "--block-ink:#ffffff" in html
+
+    def test_a_light_background_gets_dark_text(self, render):
+        html = render(("text", {**self.TEXT, "background_color": "#f5f0e6"}))
+
+        assert "--block-ink:#1f2933" in html
+
+    def test_a_text_color_alone_is_kept(self, render):
+        html = render(("text", {**self.TEXT, "text_color": "#aa0000"}))
+
+        assert "--block-ink:#aa0000" in html
+        assert "--block-bg" not in html
+
+    def test_title_size_and_spacing_are_attributes(self, render):
+        html = render(("text", {**self.TEXT, "title_size": "large", "spacing": "wide"}))
+
+        assert 'data-title-size="large"' in html
+        assert 'data-spacing="wide"' in html
+
+    def test_a_stored_value_that_is_not_valid_never_reaches_the_page(self):
+        from orion.core.blocks.content import get_appearance
+
+        attributes = get_appearance(
+            {
+                "background_color": '#112233" onclick="x',
+                "text_color": "red",
+                "title_size": "huge",
+                "spacing": "<b>",
+            }
+        )
+
+        assert attributes == {}
+
+    def test_the_title_size_does_not_change_the_heading_level(self, render):
+        body = {"title": "<p>Servicios</p>", "cards": [{"title": "Uno"}]}
+
+        html = render(("cards", body), ("cards", {**body, "title_size": "large"}))
+
+        wrappers = html.split('<div class="block-cards"')[1:]
+        assert len(wrappers) == 2
+        plain, sized = (re.findall(r"<h\d", wrapper) for wrapper in wrappers)
+        assert plain
+        assert plain == sized

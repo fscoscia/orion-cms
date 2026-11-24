@@ -1,4 +1,4 @@
-{% load i18n static orion_core orion_localization orion_seo orion_snippets wagtailcore_tags wagtailuserbar %}<!DOCTYPE html>
+{% load i18n static orion_appearance orion_core orion_localization orion_seo orion_snippets wagtailcore_tags wagtailuserbar %}<!DOCTYPE html>
 {% get_current_language as LANGUAGE_CODE %}
 {% get_current_language_bidi as LANGUAGE_BIDI %}
 <html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
@@ -10,8 +10,10 @@
     {% main_image_preload page %}
     {% structured_data page %}
     {% font_preloads %}
+    {% appearance_preloads %}
     <link rel="stylesheet" href="{% static 'orion/css/orion.css' %}">
     {% block extra_css %}{% endblock %}
+    {% appearance_style %}
     <script src="{% static 'orion/js/orion.js' %}" nonce="{{ request.csp_nonce }}" defer></script>
     <script src="{% static 'orion/vendor/alpine-csp-3.17.4.min.js' %}" nonce="{{ request.csp_nonce }}" defer></script>
     {% if request.is_preview %}<script src="{% static 'orion/js/preview.js' %}" nonce="{{ request.csp_nonce }}" defer></script>{% endif %}

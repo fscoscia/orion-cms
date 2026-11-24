@@ -1,0 +1,12 @@
+Fonts bundled with Orion for the "Appearance" setting (orion.appearance)
+
+Figtree, Young Serif and Atkinson Hyperlegible Next are distributed under the SIL Open
+Font License, Version 1.1. The files are Latin subsets in WOFF2 format.
+
+Check the copyright notices against each family's upstream repository before a release:
+  - Figtree: The Figtree Project Authors
+  - Young Serif: The Young Serif Project Authors
+  - Atkinson Hyperlegible Next: Braille Institute of America, Inc.
+
+The full text of the license is at https://openfontlicense.org/open-font-license-official-text/
+and must travel with these files if they are redistributed on their own.

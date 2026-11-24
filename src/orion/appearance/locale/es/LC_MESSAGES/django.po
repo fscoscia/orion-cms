@@ -1,0 +1,98 @@
+# Spanish translation of Orion's appearance app.
+msgid ""
+msgstr ""
+"Project-Id-Version: Orion\n"
+"Report-Msgid-Bugs-To: \n"
+"PO-Revision-Date: 2026-11-24 13:40+0000\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=n == 1 ? 0 : n != 0 && n % 1000000 == 0 ? 1 : 2;\n"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "Enter a color like #1f9a8e."
+msgstr "Ingresá un color como #1f9a8e."
+
+msgid "Modern (Figtree)"
+msgstr "Moderna (Figtree)"
+
+msgid "Classic (Young Serif and Figtree)"
+msgstr "Clásica (Young Serif y Figtree)"
+
+msgid "Easy to read (Atkinson Hyperlegible)"
+msgstr "Fácil de leer (Atkinson Hyperlegible)"
+
+msgid "Small"
+msgstr "Chico"
+
+msgid "Medium"
+msgstr "Mediano"
+
+msgid "Large"
+msgstr "Grande"
+
+msgid "Square"
+msgstr "Rectas"
+
+msgid "Soft"
+msgstr "Suaves"
+
+msgid "Round"
+msgstr "Redondeadas"
+
+msgid "main color"
+msgstr "color principal"
+
+msgid "Buttons, links and highlights. Empty keeps the site's own color."
+msgstr "Botones, enlaces y resaltados. Vacío mantiene el color propio del sitio."
+
+msgid "accent color"
+msgstr "color de acento"
+
+msgid "Used sparingly, for emphasis. Empty keeps the site's own color."
+msgstr "Se usa con moderación, para dar énfasis. Vacío mantiene el color propio del sitio."
+
+msgid "typography"
+msgstr "tipografía"
+
+msgid "Empty keeps the site's own fonts."
+msgstr "Vacío mantiene las fuentes propias del sitio."
+
+msgid "text size"
+msgstr "tamaño de letra"
+
+msgid "Empty keeps the site's own size."
+msgstr "Vacío mantiene el tamaño propio del sitio."
+
+msgid "corners"
+msgstr "esquinas"
+
+msgid "Empty keeps the site's own corners."
+msgstr "Vacío mantiene las esquinas propias del sitio."
+
+msgid "Colors"
+msgstr "Colores"
+
+msgid "Typography and shape"
+msgstr "Tipografía y forma"
+
+msgid "Start over"
+msgstr "Empezar de nuevo"
+
+msgid "appearance"
+msgstr "apariencia"
+
+msgid "Go back to the design the site had before any change made here. The values above are erased."
+msgstr "Volver al diseño que tenía el sitio antes de cualquier cambio hecho acá. Los valores de arriba se borran."
+
+msgid "Reset appearance"
+msgstr "Restablecer la apariencia"
+
+msgid "The appearance was reset."
+msgstr "Se restableció la apariencia."
+
+msgid "Reset the appearance"
+msgstr "Restablecer la apariencia"

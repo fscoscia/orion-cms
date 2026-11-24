@@ -298,6 +298,61 @@ def test_the_schema_describes_one_block_in_full():
     assert definition["children"]
 
 
+def _child(definition, name):
+    return next(child for child in definition["children"] if child["name"] == name)
+
+
+def test_the_schema_says_how_a_rich_text_field_is_written():
+    hero = next(iter(_call("schema", block="hero")["definitions"].values()))
+    text = next(iter(_call("schema", block="text")["definitions"].values()))
+
+    title = _child(hero, "title")["input"]
+    assert title["features"] == ["bold"]
+    assert title["note"] == "A single paragraph."
+    assert "Plain text" in title["accepts"]
+    body = _child(text, "body")["input"]
+    assert "h2" in body["features"]
+    assert "note" not in body
+
+
+def test_the_schema_shows_the_shape_of_a_body_field():
+    data = _call("schema")
+
+    content = next(
+        page for page in data["page_types"] if page["type"] == "orion_pages.contentpage"
+    )
+    body = next(field for field in content["fields"] if field["name"] == "body")
+    names = {block["name"] for block in data["stream_blocks"][body["stream_block"]]}
+
+    assert "list of blocks" in body["input"]["accepts"]
+    assert body["input"]["example"][0]["type"] in names
+    assert body["input"]["example"][0]["value"] == {}
+
+
+def test_a_project_block_with_rich_text_is_described_too():
+    from wagtail import blocks as wagtail_blocks
+
+    from orion.mcp.serialization import describe_block
+
+    custom = wagtail_blocks.StructBlock(
+        [("quote", wagtail_blocks.RichTextBlock(features=["italic"]))]
+    )
+
+    quote = _child(describe_block(custom, "custom"), "quote")["input"]
+
+    assert quote["features"] == ["italic"]
+    assert quote["example"] == "<p>Some words</p>"
+
+
+def test_the_examples_of_the_schema_are_valid_for_their_blocks():
+    stream_block = ContentPage._meta.get_field("body").stream_block
+    for name, field in (("hero", "title"), ("text", "body")):
+        definition = next(iter(_call("schema", block=name)["definitions"].values()))
+        example = _child(definition, field)["input"]["example"]
+        block = stream_block.child_blocks[name].child_blocks[field]
+        block.clean(block.to_python(example))
+
+
 def test_the_schema_of_an_unknown_block_is_a_tool_error():
     result = _request("tools/call", {"name": "schema", "arguments": {"block": "nope"}})[
         "result"

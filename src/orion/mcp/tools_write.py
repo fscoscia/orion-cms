@@ -35,6 +35,16 @@ FIELDS = {
     "type": "object",
     "description": "Field names and their new values.",
 }
+PAGE_FIELDS = {
+    "type": "object",
+    "description": (
+        "Field names and their values. The title and the slug go here too. A body "
+        'field is a list of blocks, each {"type": <block name>, "value": {...}}, '
+        'for example {"title": "About", "body": [{"type": "text", '
+        '"value": {"body": "<p>Hello</p>"}}]}. Ask `schema` for the block '
+        "names and their fields."
+    ),
+}
 
 
 def _explain(error):
@@ -93,7 +103,7 @@ def _page_type(label):
             "type": "string",
             "description": "For example orion_pages.contentpage (see `schema`).",
         },
-        "fields": FIELDS,
+        "fields": PAGE_FIELDS,
     },
     required=["parent_id", "page_type", "fields"],
     access=ACCESS_DRAFT,
@@ -110,11 +120,13 @@ def page_create_draft(context, parent_id, page_type, fields):
 @tool(
     "page_update_draft",
     "Save new field values of a page as a new unpublished revision. Pass the "
-    "`latest_revision_id` you read with `page_get`.",
+    "`latest_revision_id` you read with `page_get`. A field you send replaces the "
+    "saved one as a whole: a body replaces all its blocks, so send every block you "
+    "want to keep.",
     properties={
         "id": {"type": "integer", "minimum": 1},
         "expected_revision": {"type": "integer", "minimum": 1},
-        "fields": FIELDS,
+        "fields": PAGE_FIELDS,
     },
     required=["id", "expected_revision", "fields"],
     access=ACCESS_DRAFT,

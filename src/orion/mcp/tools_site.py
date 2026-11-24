@@ -145,6 +145,12 @@ def schema(block=None):
             if hasattr(field, "stream_block"):
                 key = _stream_block_key(field)
                 info["stream_block"] = key
+                first_block = next(iter(field.stream_block.child_blocks), None)
+                info["input"] = {
+                    "accepts": "A list of blocks, each with a `type` (a block name "
+                    "from stream_blocks) and its `value`.",
+                    "example": [{"type": first_block, "value": {}}],
+                }
                 stream_blocks.setdefault(
                     key,
                     [

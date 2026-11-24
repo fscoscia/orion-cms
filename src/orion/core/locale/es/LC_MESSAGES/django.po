@@ -777,3 +777,67 @@ msgstr "Longitud"
 #: templates/orion/widgets/location_widget.html:19
 msgid "Remove location"
 msgstr "Quitar ubicación"
+
+#: forms.py
+msgid "Pick a color"
+msgstr "Elegir un color"
+
+#: forms.py
+msgid "White text reads well on this color."
+msgstr "El texto blanco se lee bien sobre este color."
+
+#: forms.py
+msgid "White text may be hard to read on this color."
+msgstr "El texto blanco puede ser difícil de leer sobre este color."
+
+#: blocks/content.py
+msgid "Enter a color like #1f9a8e."
+msgstr "Ingresá un color como #1f9a8e."
+
+#: blocks/content.py
+msgid "Background color"
+msgstr "Color de fondo"
+
+#: blocks/content.py
+msgid "Empty keeps the site's design."
+msgstr "Vacío mantiene el diseño del sitio."
+
+#: blocks/content.py
+msgid "Text color"
+msgstr "Color del texto"
+
+#: blocks/content.py
+msgid "Empty keeps the site's design, or picks a readable color when there is a background."
+msgstr "Vacío mantiene el diseño del sitio, o elige un color legible cuando hay un fondo."
+
+#: blocks/content.py
+msgid "Title size"
+msgstr "Tamaño del título"
+
+#: blocks/content.py
+msgid "Only changes how big it looks."
+msgstr "Solo cambia cuán grande se ve."
+
+#: blocks/content.py
+msgid "Space above and below"
+msgstr "Espacio arriba y abajo"
+
+#: blocks/content.py
+msgid "Small"
+msgstr "Chico"
+
+#: blocks/content.py
+msgid "Medium"
+msgstr "Mediano"
+
+#: blocks/content.py
+msgid "Large"
+msgstr "Grande"
+
+#: blocks/content.py
+msgid "Compact"
+msgstr "Compacto"
+
+#: blocks/content.py
+msgid "Wide"
+msgstr "Amplio"

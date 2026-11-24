@@ -53,6 +53,12 @@ Notas:
 - `BaseContentBlock` ya agrega los campos "Ancla", "Estilo" y "Visible" al final, en el
   área de ajustes del bloque; no hace falta declararlos. El ancla se dibuja como `id` del
   contenedor del bloque, así que el template no debe repetirla.
+- `BaseContentBlock` también agrega cuatro campos de apariencia (fondo, color del texto,
+  tamaño del título y espacio). Los aplica Orion en la envoltura del bloque: el template no
+  los dibuja. Para que un bloque propio los respete, que su `<section>` lleve la clase
+  `orion-block` (el espacio vertical se aplica ahí), que no fije un color de texto con una
+  utilidad fija (`text-white`: usar `text-ink` para que siga al color elegido) y que no pinte
+  su propio fondo si debe dejar ver el elegido.
 - Si el bloque tiene título, sumar `eyebrow = EyebrowBlock()` antes del título y mostrarlo
   con `orion/blocks/includes/title.html`, que dibuja los dos.
 - `Meta.preview_value` es lo que se ve en el selector de bloques del editor, antes de
@@ -119,6 +125,11 @@ página); agregar un bloque nuevo a su `StreamBlock` no necesita una migración 
 (el `StreamField` guarda el contenido como datos, no como columnas). Sí hace falta una
 **migración de datos** si más adelante se renombra la clave del bloque o alguno de sus
 campos, porque esas claves ya están guardadas en el contenido existente.
+
+Cuando Orion agrega campos a `BaseContentBlock` (como los de apariencia), la definición de
+todos los bloques cambia y `makemigrations` genera una migración de estado en cada app con un
+cuerpo propio (`AlterField` del `StreamField`). No toca datos: el contenido guardado sin los
+campos nuevos sigue siendo válido. Correr `makemigrations` y `migrate` al actualizar Orion.
 
 ## 6. Verificar
 

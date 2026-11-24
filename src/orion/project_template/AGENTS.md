@@ -64,6 +64,23 @@ enlace):
 - [`trabajar-con-ia.md`](https://github.com/fscoscia/orion-cms/blob/main/docs/guias/trabajar-con-ia.md):
   cómo trabajar con un asistente de IA en un sitio de Orion.
 
+## Trabajar con el servidor MCP
+
+Si el asistente está conectado al servidor MCP (`manage.py orion_mcp`; detalle en
+`usar-el-mcp.md`), el flujo es:
+
+1. Leer antes de escribir: `site_overview`, `page_tree` y `page_get`.
+2. Pedir `schema` antes de crear una página, y `schema` con `block` para ver los campos de
+   un bloque. Los campos de texto enriquecido aceptan texto plano o HTML (solo las
+   funciones que indica `input`).
+3. `page_create_draft` crea la página como borrador, siempre sin publicar.
+4. `page_update_draft` pide la `expected_revision` leída con `page_get`. Un campo enviado
+   reemplaza al guardado entero: para cambiar un bloque, reenviar el cuerpo completo.
+5. Todo queda como borrador, firmado por la cuenta `orion-agent`; publicar lo hace una
+   persona en el admin.
+6. Esa cuenta es Editor: no puede cambiar redirecciones ni los datos del sitio. Si se
+   necesita, se pide a un Administrador o se le da el grupo explícitamente.
+
 ## Comandos
 
 ```bash

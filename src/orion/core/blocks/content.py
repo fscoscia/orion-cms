@@ -29,7 +29,8 @@ from wagtail.fields import StreamField
 from wagtail.images.blocks import ImageBlock, ImageChooserBlock
 
 from orion.core.blocks.links import AnchorBlock, LinkBlock
-from orion.core.forms import LocationField
+from orion.core.colors import HEX_COLOR, readable_ink
+from orion.core.forms import ColorWidget, LocationField
 from orion.core.uploads import VIDEO_EXTENSIONS
 
 DEFAULT_STYLE = "default"
@@ -125,6 +126,35 @@ class BlockStyleChoiceBlock(blocks.ChoiceBlock):
         form_classname = "orion-block-style"
 
 
+# The editor's generic widget adapter handles the color field's text input.
+register(WidgetAdapter(), ColorWidget)
+
+
+class ColorBlock(blocks.FieldBlock):
+    """An optional ``#rrggbb`` color, with a color picker beside the text."""
+
+    def __init__(self, required=False, help_text=None, **kwargs):
+        self.field = forms.RegexField(
+            regex=HEX_COLOR,
+            required=required,
+            help_text=help_text,
+            widget=ColorWidget(),
+            error_messages={"invalid": _("Enter a color like #1f9a8e.")},
+        )
+        super().__init__(**kwargs)
+
+    def get_default(self):
+        return ""
+
+    class Meta:
+        icon = "view"
+
+
+TITLE_SIZES = [("small", _("Small")), ("medium", _("Medium")), ("large", _("Large"))]
+SPACINGS = [("compact", _("Compact")), ("normal", _("Normal")), ("wide", _("Wide"))]
+APPEARANCE_NAMES = ("background_color", "text_color", "title_size", "spacing")
+
+
 class BaseContentBlock(blocks.StructBlock):
     """Base of Orion's content blocks: adds the "Anchor", "Style" and "Visible" fields.
 
@@ -133,7 +163,7 @@ class BaseContentBlock(blocks.StructBlock):
     """
 
     style_key = None
-    settings_block_names = ("anchor", "style", "is_visible")
+    settings_block_names = ("anchor", "style", "is_visible", *APPEARANCE_NAMES)
 
     def __init__(self, local_blocks=None, **kwargs):
         style_block = BlockStyleChoiceBlock(
@@ -158,6 +188,40 @@ class BaseContentBlock(blocks.StructBlock):
                 ("anchor", anchor_block),
                 ("style", style_block),
                 ("is_visible", visible_block),
+                (
+                    "background_color",
+                    ColorBlock(
+                        label=_("Background color"),
+                        help_text=_("Empty keeps the site's design."),
+                    ),
+                ),
+                (
+                    "text_color",
+                    ColorBlock(
+                        label=_("Text color"),
+                        help_text=_(
+                            "Empty keeps the site's design, or picks a readable "
+                            "color when there is a background."
+                        ),
+                    ),
+                ),
+                (
+                    "title_size",
+                    blocks.ChoiceBlock(
+                        choices=TITLE_SIZES,
+                        required=False,
+                        label=_("Title size"),
+                        help_text=_("Only changes how big it looks."),
+                    ),
+                ),
+                (
+                    "spacing",
+                    blocks.ChoiceBlock(
+                        choices=SPACINGS,
+                        required=False,
+                        label=_("Space above and below"),
+                    ),
+                ),
             ],
             **kwargs,
         )
@@ -1225,6 +1289,7 @@ class ContentStreamBlock(blocks.StreamBlock):
                 child.block_type,
                 get_anchor(child.value),
                 get_style(child.value),
+                get_appearance(child.value),
                 child.block.render(
                     child.value,
                     context={
@@ -1239,7 +1304,7 @@ class ContentStreamBlock(blocks.StreamBlock):
             )
         ]
         # A block may render nothing, such as latest articles without articles.
-        rendered_children = [child for child in rendered_children if child[3].strip()]
+        rendered_children = [child for child in rendered_children if child[4].strip()]
         # The editor's preview shows every block, so nothing waits to be revealed.
         request = parent_context.get("request")
         reveals = settings.ORION_BLOCK_REVEAL and not getattr(
@@ -1250,16 +1315,21 @@ class ContentStreamBlock(blocks.StreamBlock):
         # The first block is never revealed: it is what the visitor sees first.
         return format_html_join(
             "\n",
-            '<div class="block-{}"{}{}{}>{}</div>',
+            '<div class="block-{}"{}{}{}{}>{}</div>',
             [
                 (
                     name,
                     format_html(' id="{}"', anchor) if anchor else "",
                     format_html(' data-block-style="{}"', style) if style else "",
+                    format_html_join(
+                        "",
+                        ' {}="{}"',
+                        appearance.items(),
+                    ),
                     mark_safe(" data-reveal") if reveals and position > 0 else "",
                     html,
                 )
-                for position, (name, anchor, style, html) in enumerate(
+                for position, (name, anchor, style, appearance, html) in enumerate(
                     rendered_children
                 )
             ],
@@ -1295,6 +1365,42 @@ class BodyStreamField(StreamField):
 def get_anchor(value):
     """A block value's anchor; blocks without the field have none."""
     return getattr(value, "get", lambda *_args: None)("anchor")
+
+
+def get_appearance(value):
+    """The wrapper attributes of a block's appearance fields; empty when it has none.
+
+    Only validated values are written: a color that is not ``#rrggbb`` and an option
+    that is not in its list are ignored.
+    """
+    get = getattr(value, "get", lambda *_args: None)
+    background = get("background_color")
+    background = background if _is_color(background) else None
+    ink = get("text_color")
+    ink = ink if _is_color(ink) else None
+    if background and not ink:
+        ink = readable_ink(background)
+    variables = []
+    attributes = {}
+    if background:
+        variables.append(f"--block-bg:{background.lower()}")
+        attributes["data-bg"] = ""
+    if ink:
+        variables.append(f"--block-ink:{ink.lower()}")
+        attributes["data-ink"] = ""
+    if variables:
+        attributes["style"] = ";".join(variables)
+    title_size = get("title_size")
+    if title_size in {key for key, _label in TITLE_SIZES}:
+        attributes["data-title-size"] = title_size
+    spacing = get("spacing")
+    if spacing in {key for key, _label in SPACINGS}:
+        attributes["data-spacing"] = spacing
+    return attributes
+
+
+def _is_color(value):
+    return isinstance(value, str) and HEX_COLOR.match(value) is not None
 
 
 def get_style(value):

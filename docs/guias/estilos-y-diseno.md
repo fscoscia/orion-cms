@@ -78,6 +78,25 @@ redefinir `--font-sans` y `--font-display`, y precargarla desde los ajustes:
 ORION_FONT_PRELOAD = ["project/fonts/mi-fuente.woff2"]
 ```
 
+### El panel de Apariencia: lo que cambia el cliente sin código
+
+Los Administradores del sitio ven **Ajustes → Apariencia** (un Editor no). Cambian cinco cosas,
+todas opcionales:
+
+- el **color principal** y el **de acento**, con un selector de color libre. El principal se usa
+  como el tono `--color-primary-600`; Orion deriva los demás tonos de la escala. El formulario
+  avisa si el texto blanco se lee mal sobre el color elegido, pero deja guardar;
+- la **tipografía**, entre tres combinaciones con fuentes propias (Figtree; Young Serif con
+  Figtree; Atkinson Hyperlegible), sin servicios externos;
+- el **tamaño de letra** (chico, mediano, grande) y las **esquinas** (rectas, suaves,
+  redondeadas), que valen para todo el sitio.
+
+Orion escribe esos valores como las variables de arriba en un `<style>` al final del `<head>`, de
+modo que **ganan al CSS del proyecto**: si un proyecto quiere valores fijos que el cliente no
+pueda cambiar, deja el panel vacío. Un panel sin valores no agrega nada a la página.
+"Restablecer la apariencia" borra todos los valores y vuelve al diseño del proyecto; queda
+registrado quién lo hizo. Guardar vacía la caché de páginas.
+
 ## 3. Por qué el CSS propio va fuera de `@layer`
 
 Los templates de Orion usan utilidades de Tailwind (`bg-surface-muted`, `text-ink-muted`…),
@@ -110,6 +129,26 @@ El estilo elegido llega al CSS de dos maneras:
 
 Cambiar la lista no requiere migraciones, y un bloque cuyo estilo se quitó se muestra con el
 estándar.
+
+### Apariencia de un bloque: lo que cambia el editor sin código
+
+Todo bloque de contenido trae, en su engranaje, cuatro campos opcionales: **color de fondo**,
+**color del texto**, **tamaño del título** (chico, mediano, grande) y **espacio arriba y abajo**
+(compacto, normal, amplio). Vacíos, el bloque se ve como siempre. Orion los pone en la
+envoltura del bloque (`style="--block-bg:…;--block-ink:…"` y los atributos `data-bg`,
+`data-ink`, `data-title-size` y `data-spacing`) y su CSS (fuera de `@layer`) los aplica:
+
+- con un fondo y sin color de texto, el texto se elige solo, claro u oscuro, según el
+  contraste;
+- el color del texto también llega al texto enriquecido (`prose`) y a las utilidades `text-ink`;
+- un bloque cuya sección pinta su propio fondo (la portada, las cifras) lo deja transparente
+  para que se vea el color elegido;
+- el tamaño del título es solo visual: no cambia el nivel del encabezado.
+
+Excepciones conocidas: la **llamada a la acción** y la **cuenta regresiva** son una tarjeta con
+su propio fondo oscuro, así que el color elegido se ve alrededor de la tarjeta y ella conserva
+sus colores. El valor del editor gana a lo que fije un estilo de bloque del proyecto, porque
+está en línea.
 
 ## 5. Imágenes: tamaños y recortes
 

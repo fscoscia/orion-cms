@@ -1,0 +1,5 @@
+{% load i18n %}
+<div class="orion-appearance-reset">
+  <p>{% translate "Go back to the design the site had before any change made here. The values above are erased." %}</p>
+  <button type="submit" class="button button-secondary no" formaction="{% url 'orion_appearance_reset' %}" formmethod="post" formnovalidate>{% translate "Reset appearance" %}</button>
+</div>

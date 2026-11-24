@@ -21,6 +21,7 @@ INVALIDATING_MODELS = [
     "wagtailimages.Image",
     "wagtailredirects.Redirect",
     "orion_snippets.CodeSnippet",
+    "orion_appearance.AppearanceSettings",
 ]
 
 

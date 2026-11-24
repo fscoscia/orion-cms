@@ -182,6 +182,19 @@ class TestOrionStart:
                 in content
             )
 
+    def test_agents_file_summarizes_the_mcp_workflow(self, tmp_path, monkeypatch):
+        destination = tmp_path / "mysite"
+        destination.mkdir()
+
+        _run_orion_start(monkeypatch, "mysite", str(destination))
+
+        content = (destination / "AGENTS.md").read_text()
+        assert "## Trabajar con el servidor MCP" in content
+        for term in ("schema", "expected_revision", "orion-agent", "borrador"):
+            assert term in content
+        # CLAUDE.md only points to AGENTS.md; it does not repeat the summary.
+        assert "expected_revision" not in (destination / "CLAUDE.md").read_text()
+
     def test_delivers_instructions_for_ai_assistants(self, tmp_path, monkeypatch):
         destination = tmp_path / "mysite"
         destination.mkdir()

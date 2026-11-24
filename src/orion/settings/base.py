@@ -50,6 +50,7 @@ ORION_APPS = [
     "orion.forms",
     "orion.search",
     "orion.snippets",
+    "orion.appearance",
     "orion.integrations",
     "orion.editor",
     "orion.mcp",

@@ -8,6 +8,27 @@ Todos los cambios relevantes de Orion se registran en este archivo. El formato s
 
 ### Added
 
+- Apariencia por bloque: todo bloque de contenido ofrece, en su engranaje, color de fondo, color
+  del texto, tamaño del título y espacio vertical, con selector de color. Se aplican a la
+  envoltura del bloque y, con un fondo sin color de texto, el texto se elige solo para que se
+  lea. Un bloque sin valores se ve igual que antes. **Al actualizar:** la definición de los
+  bloques cambia, así que cada proyecto con cuerpos propios corre `makemigrations` y `migrate`
+  (migración de estado, sin cambios de datos). La llamada a la acción y la cuenta regresiva
+  conservan el fondo de su tarjeta.
+- Ajuste "Apariencia" (app `orion.appearance`, solo para Administradores): color principal y de
+  acento con selector libre y aviso de contraste, tres combinaciones de tipografía con fuentes
+  propias (Figtree, Young Serif, Atkinson Hyperlegible), tamaño de letra y esquinas. Se aplica
+  como variables CSS al final del `<head>` y gana al CSS del proyecto; "Restablecer" vuelve al
+  diseño original y queda en el registro. Sin valores guardados no cambia nada. Migración nueva
+  y aditiva: correr `migrate` al actualizar.
+- Las herramientas MCP de página describen la forma de `fields` (el título y el slug van
+  dentro; un cuerpo es una lista de bloques con `type` y `value`, con un ejemplo) y `schema`
+  muestra la forma y un ejemplo del cuerpo de cada tipo de página.
+- El servidor MCP guía mejor a un asistente sin contexto: `schema` indica en `input` qué
+  formato acepta cada texto enriquecido (con un ejemplo), la descripción de
+  `page_update_draft` avisa que el cuerpo se reemplaza entero, y el `AGENTS.md` de un proyecto
+  nuevo resume el flujo del MCP. Un texto opcional omitido en un bloque se guarda vacío, como
+  lo guarda el editor, en vez de nulo. Los proyectos ya generados copian el resumen a mano.
 - Alcance de clave MCP `full` (solo lo crea un superusuario): además de leer y guardar
   borradores, cambia redirecciones y los datos y textos del sitio, con los permisos de su usuario.
   Cada escritura guarda los valores previos y `settings_revert` los restaura si nadie los cambió
