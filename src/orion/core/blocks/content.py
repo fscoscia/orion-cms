@@ -150,9 +150,57 @@ class ColorBlock(blocks.FieldBlock):
         icon = "view"
 
 
-TITLE_SIZES = [("small", _("Small")), ("medium", _("Medium")), ("large", _("Large"))]
+TITLE_SIZE_MIN, TITLE_SIZE_MAX = 16, 120
+TEXT_SIZE_MIN, TEXT_SIZE_MAX = 12, 32
+# Sizes saved before the field took a number of pixels; read as these.
+LEGACY_TITLE_SIZES = {"small": 24, "medium": 36, "large": 52}
 SPACINGS = [("compact", _("Compact")), ("normal", _("Normal")), ("wide", _("Wide"))]
-APPEARANCE_NAMES = ("background_color", "text_color", "title_size", "spacing")
+APPEARANCE_NAMES = (
+    "background_color",
+    "text_color",
+    "title_size",
+    "text_size",
+    "spacing",
+)
+
+
+def title_size_px(value):
+    """A stored title size as a number of pixels; other values are returned as they are.
+
+    Reads the former options (small, medium and large), so content saved with them stays
+    valid and becomes a number the next time it is saved.
+    """
+    if isinstance(value, str):
+        if value in LEGACY_TITLE_SIZES:
+            return LEGACY_TITLE_SIZES[value]
+        if value == "":
+            return None
+        if value.isdecimal():
+            return int(value)
+    return value
+
+
+class TitleSizeBlock(blocks.IntegerBlock):
+    """The size of a block's titles, in pixels."""
+
+    def __init__(self, **kwargs):
+        kwargs.setdefault("required", False)
+        kwargs.setdefault("min_value", TITLE_SIZE_MIN)
+        kwargs.setdefault("max_value", TITLE_SIZE_MAX)
+        super().__init__(**kwargs)
+
+    def to_python(self, value):
+        return super().to_python(title_size_px(value))
+
+
+class TextSizeBlock(blocks.IntegerBlock):
+    """The size of a block's reading text, in pixels."""
+
+    def __init__(self, **kwargs):
+        kwargs.setdefault("required", False)
+        kwargs.setdefault("min_value", TEXT_SIZE_MIN)
+        kwargs.setdefault("max_value", TEXT_SIZE_MAX)
+        super().__init__(**kwargs)
 
 
 class BaseContentBlock(blocks.StructBlock):
@@ -207,11 +255,22 @@ class BaseContentBlock(blocks.StructBlock):
                 ),
                 (
                     "title_size",
-                    blocks.ChoiceBlock(
-                        choices=TITLE_SIZES,
-                        required=False,
-                        label=_("Title size"),
-                        help_text=_("Only changes how big it looks."),
+                    TitleSizeBlock(
+                        label=_("Title size (pixels)"),
+                        help_text=_(
+                            "Between 16 and 120. Empty keeps the site's design. It "
+                            "only changes how big the title looks."
+                        ),
+                    ),
+                ),
+                (
+                    "text_size",
+                    TextSizeBlock(
+                        label=_("Text size (pixels)"),
+                        help_text=_(
+                            "Between 12 and 32. Empty keeps the site's design. "
+                            "Paragraphs and lists; not titles or buttons."
+                        ),
                     ),
                 ),
                 (
@@ -1290,6 +1349,7 @@ class ContentStreamBlock(blocks.StreamBlock):
                 get_anchor(child.value),
                 get_style(child.value),
                 get_appearance(child.value),
+                child.id,
                 child.block.render(
                     child.value,
                     context={
@@ -1304,18 +1364,17 @@ class ContentStreamBlock(blocks.StreamBlock):
             )
         ]
         # A block may render nothing, such as latest articles without articles.
-        rendered_children = [child for child in rendered_children if child[4].strip()]
+        rendered_children = [child for child in rendered_children if child[-1].strip()]
         # The editor's preview shows every block, so nothing waits to be revealed.
         request = parent_context.get("request")
-        reveals = settings.ORION_BLOCK_REVEAL and not getattr(
-            request, "is_preview", False
-        )
+        is_preview = getattr(request, "is_preview", False)
+        reveals = settings.ORION_BLOCK_REVEAL and not is_preview
         # The style goes on the wrapper too, so a project can paint the block's band
         # edge to edge. An attribute, not a class: projects already style the class.
         # The first block is never revealed: it is what the visitor sees first.
         return format_html_join(
             "\n",
-            '<div class="block-{}"{}{}{}{}>{}</div>',
+            '<div class="block-{}"{}{}{}{}{}>{}</div>',
             [
                 (
                     name,
@@ -1327,11 +1386,18 @@ class ContentStreamBlock(blocks.StreamBlock):
                         appearance.items(),
                     ),
                     mark_safe(" data-reveal") if reveals and position > 0 else "",
+                    # Only the editor's preview needs to tell which block was clicked.
+                    format_html(' data-block-id="{}"', block_id) if is_preview else "",
                     html,
                 )
-                for position, (name, anchor, style, appearance, html) in enumerate(
-                    rendered_children
-                )
+                for position, (
+                    name,
+                    anchor,
+                    style,
+                    appearance,
+                    block_id,
+                    html,
+                ) in enumerate(rendered_children)
             ],
         )
 
@@ -1370,8 +1436,8 @@ def get_anchor(value):
 def get_appearance(value):
     """The wrapper attributes of a block's appearance fields; empty when it has none.
 
-    Only validated values are written: a color that is not ``#rrggbb`` and an option
-    that is not in its list are ignored.
+    Only validated values are written: a color that is not ``#rrggbb``, a title size
+    out of range and an option that is not in its list are ignored.
     """
     get = getattr(value, "get", lambda *_args: None)
     background = get("background_color")
@@ -1388,15 +1454,31 @@ def get_appearance(value):
     if ink:
         variables.append(f"--block-ink:{ink.lower()}")
         attributes["data-ink"] = ""
+    # Sizes in rem, so they follow the site's and the browser's text size.
+    title_size = title_size_px(get("title_size"))
+    if _is_size(title_size, TITLE_SIZE_MIN, TITLE_SIZE_MAX):
+        variables.append(f"--block-title-size:{title_size / 16:g}rem")
+        attributes["data-title-size"] = str(title_size)
+    text_size = get("text_size")
+    if isinstance(text_size, str) and text_size.isdecimal():
+        text_size = int(text_size)
+    if _is_size(text_size, TEXT_SIZE_MIN, TEXT_SIZE_MAX):
+        variables.append(f"--block-text-size:{text_size / 16:g}rem")
+        attributes["data-text-size"] = str(text_size)
     if variables:
         attributes["style"] = ";".join(variables)
-    title_size = get("title_size")
-    if title_size in {key for key, _label in TITLE_SIZES}:
-        attributes["data-title-size"] = title_size
     spacing = get("spacing")
     if spacing in {key for key, _label in SPACINGS}:
         attributes["data-spacing"] = spacing
     return attributes
+
+
+def _is_size(value, smallest, largest):
+    return (
+        isinstance(value, int)
+        and not isinstance(value, bool)
+        and smallest <= value <= largest
+    )
 
 
 def _is_color(value):

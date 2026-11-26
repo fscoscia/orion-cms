@@ -1,0 +1,51 @@
+/* The appearance panel of the editor's preview (preview_panel.js). */
+.orion-panel {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 18rem;
+  max-height: calc(100vh - 6rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--w-color-border-furniture, #e0e0e0);
+  border-radius: 0.5rem;
+  background: var(--w-color-surface-page, #fff);
+  color: var(--w-color-text-context, #262626);
+  box-shadow: 0 0.5rem 2rem rgb(0 0 0 / 0.3);
+}
+.orion-panel__header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.orion-panel__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.orion-panel__close {
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.orion-panel__field label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.orion-panel__field input:not([type="color"]),
+.orion-panel__field select {
+  width: 100%;
+}
+.orion-panel__field .orion-color {
+  flex-wrap: nowrap;
+}

@@ -132,8 +132,8 @@ estándar.
 
 ### Apariencia de un bloque: lo que cambia el editor sin código
 
-Todo bloque de contenido trae, en su engranaje, cuatro campos opcionales: **color de fondo**,
-**color del texto**, **tamaño del título** (chico, mediano, grande) y **espacio arriba y abajo**
+Todo bloque de contenido trae, en su engranaje, cinco campos opcionales: **color de fondo**,
+**color del texto**, **tamaño del título** (un número en píxeles) y **espacio arriba y abajo**
 (compacto, normal, amplio). Vacíos, el bloque se ve como siempre. Orion los pone en la
 envoltura del bloque (`style="--block-bg:…;--block-ink:…"` y los atributos `data-bg`,
 `data-ink`, `data-title-size` y `data-spacing`) y su CSS (fuera de `@layer`) los aplica:
@@ -143,12 +143,33 @@ envoltura del bloque (`style="--block-bg:…;--block-ink:…"` y los atributos `
 - el color del texto también llega al texto enriquecido (`prose`) y a las utilidades `text-ink`;
 - un bloque cuya sección pinta su propio fondo (la portada, las cifras) lo deja transparente
   para que se vea el color elegido;
-- el tamaño del título es solo visual: no cambia el nivel del encabezado.
+- el tamaño del título va de 16 a 120 px y se aplica en `rem` (píxeles / 16, variable
+  `--block-title-size`): con el tamaño de letra normal el número es exacto, y con el ajuste de
+  tamaño de letra de Apariencia o la preferencia del navegador escala con el resto. En pantallas
+  angostas un título grande se achica solo, sin bajar de 32 px, para no desbordarse. Los valores
+  guardados antes (chico, mediano, grande) se leen como 24, 36 y 52 px y quedan como número al
+  volver a guardar la página;
+- el tamaño del título es solo visual: no cambia el nivel del encabezado;
+- el **tamaño del texto** (12 a 32 px, también en `rem`, variable `--block-text-size`) afecta el
+  texto de lectura: párrafos, citas, pies de foto, términos y listas del texto con formato. No
+  cambia títulos, antetítulos, botones ni las cifras grandes (clase `orion-figure`);
 
 Excepciones conocidas: la **llamada a la acción** y la **cuenta regresiva** son una tarjeta con
 su propio fondo oscuro, así que el color elegido se ve alrededor de la tarjeta y ella conserva
-sus colores. El valor del editor gana a lo que fije un estilo de bloque del proyecto, porque
-está en línea.
+sus colores.
+
+**Desde la vista previa.** En el editor de páginas, un clic sobre un bloque de la vista previa lo
+resalta y abre un panel con esos campos y "Quitar la apariencia". El panel escribe en el
+formulario de la página: la vista previa se actualiza, el borrador se guarda como con cualquier
+edición (autoguardado incluido) y nada se publica hasta publicar. No aparece en pantallas
+angostas, en la vista previa abierta en otra pestaña, en la compartible ni en el sitio.
+
+**Lo que elige el editor gana al diseño del proyecto.** Las reglas de apariencia llevan
+`!important` a propósito: un fondo, un color de texto, un tamaño de título o un espacio elegidos
+para un bloque ganan al CSS del proyecto para ese bloque, incluso a un estilo propio
+(`.block-hero--portada h1 { … }`) y a un texto que fija su color (`text-white`). Un bloque sin
+valores conserva el diseño del proyecto tal cual. Si un proyecto no quiere que se pisen ciertos
+bloques, no debe ofrecerlos en la página o debe decirlo a quien edita.
 
 ## 5. Imágenes: tamaños y recortes
 

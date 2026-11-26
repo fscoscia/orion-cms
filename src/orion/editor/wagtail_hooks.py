@@ -117,6 +117,30 @@ def editor_js():
     )
 
 
+@hooks.register("insert_editor_js")
+def preview_panel_js():
+    """The appearance panel that a click on a block of the preview opens."""
+    return format_html(
+        '<link rel="stylesheet" href="{}">'
+        '<script src="{}" data-title="{}" data-background-color="{}" '
+        'data-text-color="{}" data-title-size="{}" data-text-size="{}" '
+        'data-spacing="{}" data-pick="{}" '
+        'data-clear="{}" data-close="{}" data-empty="{}"></script>',
+        static("orion/editor/preview_panel.css"),
+        static("orion/editor/preview_panel.js"),
+        _("Appearance"),
+        _("Background color"),
+        _("Text color"),
+        _("Title size (pixels)"),
+        _("Text size (pixels)"),
+        _("Space above and below"),
+        _("Pick a color"),
+        _("Remove appearance"),
+        _("Close"),
+        _("Site design"),
+    )
+
+
 class NewArticleMenuItem(MenuItem):
     def is_shown(self, request):
         return bool(get_article_listings(request.user))

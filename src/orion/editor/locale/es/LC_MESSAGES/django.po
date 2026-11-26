@@ -550,3 +550,15 @@ msgstr "Pie"
 #: wagtail_hooks.py:214
 msgid "Footer texts"
 msgstr "Textos del pie"
+
+#: wagtail_hooks.py
+msgid "Remove appearance"
+msgstr "Quitar la apariencia"
+
+#: wagtail_hooks.py
+msgid "Close"
+msgstr "Cerrar"
+
+#: wagtail_hooks.py
+msgid "Site design"
+msgstr "Del sitio"

@@ -37,9 +37,12 @@
       report.hidden = false;
     }
 
-    picker.addEventListener("input", function () {
-      text.value = picker.value;
-      refresh();
+    // The text is the value of the field: tell whoever listens to it that it changed.
+    ["input", "change"].forEach(function (type) {
+      picker.addEventListener(type, function () {
+        text.value = picker.value;
+        text.dispatchEvent(new Event(type, { bubbles: true }));
+      });
     });
     text.addEventListener("input", refresh);
     refresh();

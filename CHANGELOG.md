@@ -8,12 +8,26 @@ Todos los cambios relevantes de Orion se registran en este archivo. El formato s
 
 ### Added
 
+- Tamaño del texto por bloque (12 a 32 px), en el engranaje y en el panel de la vista previa:
+  párrafos, citas, pies de foto y listas del texto con formato; no títulos, botones ni cifras
+  grandes. Al actualizar, cada proyecto con cuerpos propios corre `makemigrations` y `migrate`
+  (migración de estado).
+- Panel de apariencia en la vista previa del editor: un clic en un bloque lo resalta y abre un
+  panel flotante con su fondo, color de texto, tamaño del título y espacio, que escribe en el
+  formulario de la página. No publica ni guarda por una vía propia, y no aparece en la vista
+  previa compartible, en otra pestaña, en pantallas angostas ni en el sitio.
+- El "Tamaño del título" de un bloque pasa de la lista chico, mediano y grande a un número en
+  píxeles. Los valores guardados antes se leen como 24, 36 y 52 px, sin migrar datos. Al
+  actualizar, cada proyecto con cuerpos propios corre `makemigrations` y `migrate` (migración
+  de estado).
 - Apariencia por bloque: todo bloque de contenido ofrece, en su engranaje, color de fondo, color
-  del texto, tamaño del título y espacio vertical, con selector de color. Se aplican a la
+  del texto, tamaño del título (en píxeles, de 16 a 120; sigue el tamaño de letra del sitio y se
+  achica solo en celulares) y espacio vertical, con selector de color. Se aplican a la
   envoltura del bloque y, con un fondo sin color de texto, el texto se elige solo para que se
   lea. Un bloque sin valores se ve igual que antes. **Al actualizar:** la definición de los
   bloques cambia, así que cada proyecto con cuerpos propios corre `makemigrations` y `migrate`
-  (migración de estado, sin cambios de datos). La llamada a la acción y la cuenta regresiva
+  (migración de estado, sin cambios de datos). Lo que el editor elige para un bloque gana al CSS del
+  proyecto y a los textos que fijan su color. La llamada a la acción y la cuenta regresiva
   conservan el fondo de su tarjeta.
 - Ajuste "Apariencia" (app `orion.appearance`, solo para Administradores): color principal y de
   acento con selector libre y aviso de contraste, tres combinaciones de tipografía con fuentes

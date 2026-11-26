@@ -164,6 +164,7 @@ class TestBody:
             "background_color",
             "text_color",
             "title_size",
+            "text_size",
             "spacing",
         ]
 
@@ -565,6 +566,21 @@ class TestReveal:
         )
 
         assert "data-reveal" not in html
+
+    def test_only_the_editor_preview_carries_the_block_ids(self, publish, client):
+        from types import SimpleNamespace
+
+        page = publish(*self._texts())
+
+        preview = page.body.render_as_block(
+            context={"request": SimpleNamespace(is_preview=True)}
+        )
+        public = client.get(page.url).content.decode()
+
+        for block in page.body:
+            assert f'data-block-id="{block.id}"' in preview
+        assert "data-block-id" not in public
+        assert "preview_panel" not in public
 
     def test_the_marker_does_not_replace_the_style_hook_or_the_anchor(
         self, render, settings
@@ -1487,10 +1503,12 @@ class TestBlockAppearance:
                 "background_color",
                 "text_color",
                 "title_size",
+                "text_size",
                 "spacing",
             } <= set(block.child_blocks)
             settings = block.get_form_layout().settings
             assert "background_color" in settings
+            assert "text_size" in settings
             assert "spacing" in settings
 
     def test_the_fields_sit_in_the_collapsible_settings_area(self):
@@ -1564,9 +1582,10 @@ class TestBlockAppearance:
         assert "--block-bg" not in html
 
     def test_title_size_and_spacing_are_attributes(self, render):
-        html = render(("text", {**self.TEXT, "title_size": "large", "spacing": "wide"}))
+        html = render(("text", {**self.TEXT, "title_size": 48, "spacing": "wide"}))
 
-        assert 'data-title-size="large"' in html
+        assert 'data-title-size="48"' in html
+        assert 'style="--block-title-size:3rem"' in html
         assert 'data-spacing="wide"' in html
 
     def test_a_stored_value_that_is_not_valid_never_reaches_the_page(self):
@@ -1576,7 +1595,7 @@ class TestBlockAppearance:
             {
                 "background_color": '#112233" onclick="x',
                 "text_color": "red",
-                "title_size": "huge",
+                "title_size": "400",
                 "spacing": "<b>",
             }
         )
@@ -1586,10 +1605,84 @@ class TestBlockAppearance:
     def test_the_title_size_does_not_change_the_heading_level(self, render):
         body = {"title": "<p>Servicios</p>", "cards": [{"title": "Uno"}]}
 
-        html = render(("cards", body), ("cards", {**body, "title_size": "large"}))
+        html = render(("cards", body), ("cards", {**body, "title_size": 64}))
 
         wrappers = html.split('<div class="block-cards"')[1:]
         assert len(wrappers) == 2
         plain, sized = (re.findall(r"<h\d", wrapper) for wrapper in wrappers)
         assert plain
         assert plain == sized
+
+    @pytest.mark.parametrize("size", [16, 48, 120, "48", None, ""])
+    def test_a_size_within_the_range_or_empty_is_valid(self, size):
+        block = TextContentBlock()
+
+        block.clean(block.to_python({**self.TEXT, "title_size": size}))
+
+    @pytest.mark.parametrize("size", [8, 15, 121, 400, "grande", "4.5"])
+    def test_a_size_out_of_range_or_not_a_number_is_rejected(self, size):
+        block = TextContentBlock()
+
+        with pytest.raises(StructBlockValidationError) as error:
+            block.clean(block.to_python({**self.TEXT, "title_size": size}))
+
+        assert "title_size" in error.value.block_errors
+
+    @pytest.mark.parametrize(
+        "saved, pixels", [("small", 24), ("medium", 36), ("large", 52)]
+    )
+    def test_a_size_saved_before_is_read_and_saved_as_a_number(self, saved, pixels):
+        block = TextContentBlock()
+
+        value = block.clean(block.to_python({**self.TEXT, "title_size": saved}))
+
+        assert value["title_size"] == pixels
+        assert block.get_prep_value(value)["title_size"] == pixels
+
+    def test_a_size_saved_before_still_shows_on_the_page(self, render):
+        html = render(("text", {**self.TEXT, "title_size": "large"}))
+
+        assert 'data-title-size="52"' in html
+        assert "--block-title-size:3.25rem" in html
+
+    def test_the_size_shares_the_style_with_the_colors(self, render):
+        html = render(
+            ("text", {**self.TEXT, "background_color": "#112233", "title_size": 17})
+        )
+
+        assert (
+            'style="--block-bg:#112233;--block-ink:#ffffff;'
+            '--block-title-size:1.0625rem"' in html
+        )
+
+    @pytest.mark.parametrize("size", [12, 20, 32, "20", None, ""])
+    def test_a_text_size_within_the_range_or_empty_is_valid(self, size):
+        block = TextContentBlock()
+
+        block.clean(block.to_python({**self.TEXT, "text_size": size}))
+
+    @pytest.mark.parametrize("size", [8, 11, 33, 60, "grande", "14.5"])
+    def test_a_text_size_out_of_range_or_not_a_number_is_rejected(self, size):
+        block = TextContentBlock()
+
+        with pytest.raises(StructBlockValidationError) as error:
+            block.clean(block.to_python({**self.TEXT, "text_size": size}))
+
+        assert "text_size" in error.value.block_errors
+
+    def test_the_text_size_goes_to_the_wrapper(self, render):
+        html = render(("text", {**self.TEXT, "text_size": 20}))
+
+        assert 'data-text-size="20"' in html
+        assert 'style="--block-text-size:1.25rem"' in html
+
+    def test_no_text_size_adds_nothing(self, render):
+        html = render(("text", self.TEXT))
+
+        assert "data-text-size" not in html
+
+    def test_a_text_size_that_is_not_valid_never_reaches_the_page(self):
+        from orion.core.blocks.content import get_appearance
+
+        for value in (99, "x;}", True, "-3"):
+            assert get_appearance({"text_size": value}) == {}

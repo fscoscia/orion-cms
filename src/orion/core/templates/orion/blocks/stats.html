@@ -5,7 +5,7 @@
       {% for stat in value.stats %}
         <li>
           {# The animated number is hidden from screen readers, which read the final one. #}
-          <p class="text-5xl font-bold text-primary-700" aria-hidden="true">{{ stat.prefix|default:"" }}<span x-data="counter" data-target="{{ stat.number }}" x-text="display">{{ stat.number }}</span>{{ stat.suffix|default:"" }}</p>
+          <p class="orion-figure text-5xl font-bold text-primary-700" aria-hidden="true">{{ stat.prefix|default:"" }}<span x-data="counter" data-target="{{ stat.number }}" x-text="display">{{ stat.number }}</span>{{ stat.suffix|default:"" }}</p>
           <p class="mt-2 text-ink-muted"><span class="sr-only">{{ stat.prefix|default:"" }}{{ stat.number }}{{ stat.suffix|default:"" }} </span>{{ stat.label }}</p>
         </li>
       {% endfor %}

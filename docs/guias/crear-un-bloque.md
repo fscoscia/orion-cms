@@ -53,12 +53,14 @@ Notas:
 - `BaseContentBlock` ya agrega los campos "Ancla", "Estilo" y "Visible" al final, en el
   área de ajustes del bloque; no hace falta declararlos. El ancla se dibuja como `id` del
   contenedor del bloque, así que el template no debe repetirla.
-- `BaseContentBlock` también agrega cuatro campos de apariencia (fondo, color del texto,
-  tamaño del título y espacio). Los aplica Orion en la envoltura del bloque: el template no
+- `BaseContentBlock` también agrega cinco campos de apariencia (fondo, color del texto,
+  tamaño del título, tamaño del texto y espacio). Los aplica Orion en la envoltura del bloque: el template no
   los dibuja. Para que un bloque propio los respete, que su `<section>` lleve la clase
   `orion-block` (el espacio vertical se aplica ahí), que no fije un color de texto con una
   utilidad fija (`text-white`: usar `text-ink` para que siga al color elegido) y que no pinte
-  su propio fondo si debe dejar ver el elegido.
+  su propio fondo si debe dejar ver el elegido. El tamaño del texto elegido alcanza a `p`,
+  `blockquote`, `figcaption`, `dt`, `dd` y a las listas del texto con formato: un elemento de esos
+  que sea una cifra o un adorno y no deba cambiar lleva la clase `orion-figure`.
 - Si el bloque tiene título, sumar `eyebrow = EyebrowBlock()` antes del título y mostrarlo
   con `orion/blocks/includes/title.html`, que dibuja los dos.
 - `Meta.preview_value` es lo que se ve en el selector de bloques del editor, antes de

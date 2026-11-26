@@ -614,16 +614,24 @@
 
 /*
  * Block appearance: the editor's background, text color, title size and spacing, set on
- * the block's wrapper (orion.core.blocks.content.get_appearance). Outside any @layer so
- * they win over the utilities of the templates; none applies to a block without values.
+ * the block's wrapper (orion.core.blocks.content.get_appearance). Outside any @layer, and
+ * !important on purpose: a value the editor chose for this block wins over the design of
+ * the site, including a project's own style for the block. None applies to a block
+ * without values.
  */
 [data-bg] {
-  background-color: var(--block-bg);
+  background-color: var(--block-bg) !important;
 }
 
 /* A block that paints its own section (the hero, the figures) lets the chosen color show. */
 [data-bg] > .orion-block {
-  background-color: transparent;
+  background-color: transparent !important;
+}
+
+/* The site's own text colors, kept apart so that buttons can keep them. */
+:root {
+  --orion-site-ink: var(--color-ink);
+  --orion-site-ink-muted: var(--color-ink-muted);
 }
 
 [data-ink] {
@@ -631,6 +639,18 @@
   /* Descendants read these variables through the utilities (text-ink, text-ink-muted). */
   --color-ink: var(--block-ink);
   --color-ink-muted: color-mix(in srgb, var(--block-ink) 78%, transparent);
+}
+
+/* A button is not text: the color chosen for the block's text does not reach it, even
+   where a project colors a button with `var(--color-ink)`. */
+[data-ink] .orion-buttons {
+  --color-ink: var(--orion-site-ink);
+  --color-ink-muted: var(--orion-site-ink-muted);
+}
+
+/* Text that fixes its own color (a white title over an image, a project's style). */
+[data-ink] :is(h1, h2, h3, h4, h5, h6, p, li, blockquote, figcaption, dt, dd, summary) {
+  color: var(--block-ink) !important;
 }
 
 /* Rich text (the typography plugin's `prose`) has its own color variables. */
@@ -647,29 +667,32 @@
   --tw-prose-code: var(--block-ink);
 }
 
-[data-title-size="small"] :is(h1, h2, h3) {
-  font-size: 1.5rem;
-  line-height: 1.25;
+/* The size is in rem (pixels / 16), so it follows the text size; on narrow screens a
+   large title shrinks, never below 2rem, so it does not overflow. */
+[data-title-size] :is(h1, h2, h3) {
+  font-size: min(var(--block-title-size), max(2rem, 10vw)) !important;
+  line-height: 1.15 !important;
 }
 
-[data-title-size="medium"] :is(h1, h2, h3) {
-  font-size: 2.25rem;
-  line-height: 1.2;
-}
-
-[data-title-size="large"] :is(h1, h2, h3) {
-  font-size: clamp(2.25rem, 6vw, 3.25rem);
-  line-height: 1.1;
+/* The reading text: not titles, eyebrows, buttons or big figures (`orion-figure`). List
+   items only inside rich text: elsewhere they are often containers of cards or steps. */
+[data-text-size]
+  :is(p, blockquote, figcaption, dt, dd, .orion-richtext li):not(
+    .orion-eyebrow,
+    .orion-figure
+  ) {
+  font-size: var(--block-text-size) !important;
+  line-height: 1.6 !important;
 }
 
 [data-spacing="compact"] > .orion-block {
-  padding-block: 1.5rem;
+  padding-block: 1.5rem !important;
 }
 
 [data-spacing="normal"] > .orion-block {
-  padding-block: 3rem;
+  padding-block: 3rem !important;
 }
 
 [data-spacing="wide"] > .orion-block {
-  padding-block: 6rem;
+  padding-block: 6rem !important;
 }
